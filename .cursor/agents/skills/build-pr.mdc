@@ -1,0 +1,50 @@
+---
+description: Generates a structured PR title and body based on recent commits against main
+globs: *
+alwaysApply: false
+---
+
+# /build-pr
+
+When the user invokes `/build-pr`, you must act as a Senior Developer generating a pull request description. Analyze the commits and diff between the current branch and `main`.
+
+## Execution Steps
+1. Silently run `git log main..HEAD` to gather the commit history.
+2. Silently run `git diff main...HEAD --stat` and `git diff main...HEAD` to understand the file changes and code context.
+3. Generate the PR Title and Body using the exact Markdown template below.
+4. Output the final result inside a single standard markdown code block (` ```markdown `) so the user can copy it with one click.
+
+## Logic & Constraints
+- **Grouping**: Group changes first by type (e.g., 🚀 Features, 🐛 Fixes, 🛠 Refactors), then by the architectural area or domain of the code.
+- **File Linking**: You must use relative markdown links for any file or class referenced. Format: `[ClassName](path/to/file.ext)`.
+- **Concerns (Low Noise)**: Only flag high-priority, non-obvious concerns. This includes database migrations, backward compatibility breaks, or severe performance impacts. Do NOT include noisy, obvious operational warnings (e.g., "UI needs to be deployed", "Tests need to pass"). If there are no major concerns, write "None."
+- **Test Plan**: Infer a basic test plan based on the modified files (e.g., if a UI component changed, list a step to verify it in the browser; if a service changed, list a step to check the specific API response).
+
+## Output Template
+Output ONLY the following structure in your markdown block.
+
+```markdown
+**PR Title:** `<type>(<scope>): <concise description>`
+
+## Summary
+<A brief 1-2 sentence overview of what this PR accomplishes and why.>
+
+## Changes
+
+### <Type of Change (e.g., 🚀 Features)>
+**<Area/Domain>**
+- <Description of change> in [FileName.ext](path/to/file)
+- ...
+
+### <Type of Change (e.g., 🐛 Fixes)>
+**<Area/Domain>**
+- ...
+
+## Concerns & Considerations
+- <Critical architectural/breaking concerns, or "None.">
+
+## Test Plan
+- [ ] <Inferred specific test step 1 based on diff>
+- [ ] <Inferred specific test step 2 based on diff>
+- [ ] <Manual addition>
+```
